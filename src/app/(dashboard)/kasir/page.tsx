@@ -34,6 +34,7 @@ export default function KasirPage() {
   const [searchQuery, setSearchQuery] = React.useState('');
   const [showSearchModal, setShowSearchModal] = React.useState(false);
   const [showScanner, setShowScanner] = React.useState(false);
+  const [scanToast, setScanToast] = React.useState<string | null>(null);
 
   // State checkout & pembayaran
   const [showCheckoutModal, setShowCheckoutModal] = React.useState(false);
@@ -73,17 +74,23 @@ export default function KasirPage() {
   // Handle scan barcode
   const handleBarcodeScanned = (code: string) => {
     const cleanCode = code.trim();
+    // Cari kecocokan tepat atau kecocokan tanpa leading zero
     const found = products.find(
-      (p) => p.barcode.toLowerCase() === cleanCode.toLowerCase()
+      (p) =>
+        p.barcode.toLowerCase() === cleanCode.toLowerCase() ||
+        p.barcode.replace(/^0+/, '') === cleanCode.replace(/^0+/, '')
     );
 
     if (found) {
       const res = addItem(found, 1);
       if (!res.success) {
         alert(res.message);
+      } else {
+        setScanToast(`✓ ${found.nama_produk} ditambahkan`);
+        setTimeout(() => setScanToast(null), 2500);
       }
     } else {
-      alert(`Produk dengan barcode "${cleanCode}" tidak ditemukan dalam daftar produk aktif.`);
+      alert(`Produk dengan barcode "${cleanCode}" belum terdaftar di toko.`);
       setShowSearchModal(true);
       setSearchQuery(cleanCode);
     }
@@ -157,7 +164,15 @@ export default function KasirPage() {
   };
 
   return (
-    <div className="flex flex-col flex-1 px-4 pt-3">
+    <div className="flex flex-col flex-1 px-4 pt-3 relative">
+      {/* Toast Scan Berhasil */}
+      {scanToast && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl shadow-emerald-600/30 flex items-center gap-1.5 animate-bounce">
+          <CheckCircle2 className="w-4 h-4" />
+          <span>{scanToast}</span>
+        </div>
+      )}
+
       {/* Header Sapaan Kasir */}
       <div className="flex items-center justify-between py-2 mb-3">
         <div>
