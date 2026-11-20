@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🏪 Kasir Cahaya 15
+## Sistem Kasir Berbasis Web (Mobile-First POS) Toko Sembako Cahaya 15 – Nglegok, Blitar
 
-## Getting Started
+Aplikasi Point of Sale (POS) berbasis web modern, responsif, dan dioptimalkan khusus untuk smartphone Android. Dirancang untuk mempercepat transaksi penjualan langsung, manajemen stok sembako, pemindaian barcode dengan kamera HP, pencetakan nota thermal 58mm, dan laporan keuntungan kotor.
 
-First, run the development server:
+---
 
+## 📱 Fitur Utama
+
+1. **Kasir & Keranjang Cepat:**
+   - Pemindaian barcode kamera HP Android (EAN-13, EAN-8, Code 128, UPC).
+   - Pencarian produk manual sebagai alternatif cepat.
+   - Perhitungan total, uang diterima, dan kembalian secara otomatis.
+   - Dukungan kuantitas desimal/pecahan untuk barang timbang (contoh: beras 0,5 kg) dan bilangan bulat untuk unit/pcs/pack.
+   - Pencegahan stok negatif dan transaksi atomik.
+
+2. **Pengelolaan Produk & Barcode:**
+   - Tambah, ubah, dan nonaktifkan produk.
+   - Dukungan barcode pabrik dan pembuatan barcode internal otomatis (**Code 128**).
+   - Unduh gambar barcode internal (gambar barcode bersih tanpa harga/teks sesuai standar cetak).
+   - Indikator peringatan stok menipis (ketika stok mencapai batas minimum).
+
+3. **Stok & Persediaan:**
+   - Pencatatan barang masuk sederhana (jumlah, tanggal, keterangan).
+   - Penyesuaian stok fisik (menampilkan selisih hitung fisik vs sistem).
+   - Catatan mutasi stok lengkap untuk setiap barang masuk, penjualan, pembatalan, dan penyesuaian.
+
+4. **Riwayat Transaksi & Pembatalan:**
+   - Riwayat transaksi berstatus selesai dan dibatalkan.
+   - Detail transaksi lengkap dengan snapshot harga modal dan harga jual saat transaksi berlangsung.
+   - Pembatalan transaksi aman: status diubah menjadi `CANCELLED`, stok dikembalikan otomatis, dan nilai refund tunai dicatat.
+
+5. **Nota & Printer Thermal:**
+   - Format standar thermal 58 mm.
+   - Identitas toko lengkap: *Toko Sembako Cahaya 15, Dusun Palulo RT 01/RW 10, Nglegok, Blitar*.
+   - Dialog cetak langsung dari browser ke printer Bluetooth (Kasmini MP-58C) / cetak PDF.
+
+6. **Laporan:**
+   - Laporan penjualan (omzet, jumlah transaksi, barang terjual).
+   - Laporan keuntungan kotor (dihitung dari selisih harga jual dan harga modal snapshot).
+   - Filter periode: Hari ini, 7 hari terakhir, dan bulan ini.
+   - Transaksi batal otomatis dikecualikan dari perhitungan omzet dan keuntungan.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Framework:** Next.js 16 (App Router, Turbopack, TypeScript)
+- **Database & Backend:** Supabase (PostgreSQL) + `@supabase/ssr`
+- **Styling:** Tailwind CSS 4 (Mobile-First)
+- **Kamera / Barcode Scanner:** `html5-qrcode`
+- **Barcode Generator:** `JsBarcode` (Code 128)
+- **Icon:** `lucide-react`
+
+---
+
+## 🚀 Panduan Setup & Menjalankan Aplikasi
+
+### 1. Prasyarat
+- Node.js versi 18+ (disarankan Node.js 20 atau 22)
+- Akun dan project database di [Supabase](https://supabase.com)
+
+### 2. Konfigurasi Environment Variables
+Salin file `.env.example` menjadi `.env.local`:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
+```
+Lalu isi kredensial dari dashboard Supabase Anda (**Project Settings > API**):
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
+SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOi...
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 3. Menjalankan Database Migrations di Supabase
+Buka **SQL Editor** pada dashboard Supabase Anda:
+1. Buka file `supabase/migrations/001_initial_schema.sql`, salin seluruh isinya, dan klik **Run**. File ini akan membuat:
+   - 5 tabel utama (`admin`, `produk`, `penjualan`, `detail_penjualan`, `mutasi_stok`)
+   - Generator nomor faktur (`KC15-YYYYMMDD-XXXX`)
+   - Stored procedures atomik (`checkout_transaksi`, `batalkan_transaksi`, `tambah_barang_masuk`, `sesuaikan_stok`)
+   - Kebijakan keamanan Row Level Security (RLS)
+2. (Opsional) Buka file `supabase/seed.sql`, salin isinya, dan klik **Run** untuk memasukkan produk contoh toko sembako (Aqua galon, beras ramos, minyak goreng, gula, indomie, telur, dll).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 4. Menjalankan Aplikasi Lokal
+Jalankan development server:
+```bash
+npm run dev
+```
+Buka browser di HP atau laptop: `http://localhost:3000`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 5. Akses Akun Pemilik
+- Pada halaman Login, Anda dapat menekan tautan **"Inisialisasi Akun Pemilik Toko Pertama Kali"** untuk menyiapkan akun demo pertama (`username: cahaya15`, `password: cahaya15123`).
+- Atau daftarkan username pemilik baru di Supabase Auth.
