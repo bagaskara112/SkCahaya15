@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShoppingCart, Package, History } from 'lucide-react';
+import { LayoutDashboard, ShoppingCart, Package, History } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface BottomNavProps {
@@ -14,6 +14,11 @@ export function BottomNav({ cartItemCount = 0 }: BottomNavProps) {
   const pathname = usePathname();
 
   const navItems = [
+    {
+      label: 'Dashboard',
+      href: '/dashboard',
+      icon: LayoutDashboard,
+    },
     {
       label: 'Kasir',
       href: '/kasir',
@@ -33,10 +38,11 @@ export function BottomNav({ cartItemCount = 0 }: BottomNavProps) {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-zinc-200 shadow-lg">
-      <div className="max-w-md mx-auto grid grid-cols-3 h-16">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-zinc-200 shadow-lg print:hidden">
+      <div className="max-w-md mx-auto grid grid-cols-4 h-16">
         {navItems.map((item) => {
-          const isActive = pathname === item.href || (item.href !== '/kasir' && pathname.startsWith(item.href));
+          const isActive =
+            pathname === item.href || pathname.startsWith(`${item.href}/`);
           const Icon = item.icon;
 
           return (
